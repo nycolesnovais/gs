@@ -1,0 +1,43 @@
+
+name: Deploy DisplayCSV Python no Azure
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      id-token: write 
+      contents: read
+    
+    steps:
+    - uses: actions/checkout@v4
+    
+    # 1. Autenticação no Azure usando OIDC
+    - name: Azure Login (OIDC)
+      uses: azure/login@v2
+      with:
+        client-id: ${{ secrets.20cd9c5c-ad2a-462f-9ec4-91b256f09919 }}
+        tenant-id: ${{ secrets.11dbbfe2-89b8-4549-be10-cec364e59551 }}
+        subscription-id: ${{ secrets.7ad07d02-9638-48e8-8c17-fa4909c269bb }}
+        
+    # 2. Configura o ambiente Python
+    - name: Configurar Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.12' 
+        
+    - name: Instalar dependências (Se necessário)
+      run: |
+        python -m pip install --upgrade pip
+        # pip install -r requirements.txt # Descomente se você usa um requirements.txt
+        
+    # 3. Faz o Deploy
+    - name: Deploy para o Azure Web App
+      uses: azure/webapps-deploy@v2
+      with:
+        app-name: 'webappsgcloud12'  # Nome EXATO do seu App Service
+        package: .
